@@ -1,9 +1,13 @@
 import axios from 'axios';
 
+// Create axios instance
 const api = axios.create({
-  baseURL: '/api',
-  headers: { 'Content-Type': 'application/json' },
+  baseURL: import.meta.env.VITE_API_URL,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
+
 
 // Attach access token
 api.interceptors.request.use((config) => {
