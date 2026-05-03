@@ -9,7 +9,8 @@ const router = Router();
 const registerSchema = z.object({
   name:     z.string().min(1, 'Name is required').max(100),
   email:    z.string().email('Invalid email'),
-  password: z.string().min(8, 'Password must be at least 8 characters')
+  password: z.string()
+              .min(8, 'Password must be at least 8 characters')
               .regex(/[A-Z]/, 'Must contain at least one uppercase letter'),
 });
 
@@ -39,7 +40,6 @@ router.post('/register', async (req: Request, res: Response) => {
     });
 
     const token = issueToken({ id: user.id, role: user.role });
-
     return res.status(201).json({ user, token });
   } catch (err) {
     console.error('[register]', err);
@@ -56,18 +56,16 @@ router.post('/login', async (req: Request, res: Response) => {
     }
     const { email, password } = parsed.data;
 
-    const user = await prisma.user.findUnique({ where: { email } });
-    // Constant-time comparison avoids timing attacks
+    const user  = await prisma.user.findUnique({ where: { email } });
+    // Constant-time compare to prevent timing attacks
     const valid = user ? await bcrypt.compare(password, user.password) : false;
 
     if (!user || !valid) {
-      // Same error message for both — don't leak whether email exists
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
     const token = issueToken({ id: user.id, role: user.role });
     const { password: _pw, ...safeUser } = user;
-
     return res.json({ user: safeUser, token });
   } catch (err) {
     console.error('[login]', err);

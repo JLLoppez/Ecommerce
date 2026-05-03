@@ -1,142 +1,114 @@
-# LUXE Store 2026
+# Luxe Store — Merged Platform
 
-A fullstack ecommerce application — vivid electric palette, WCAG 2.1 AA accessible, built for 2026.
+Full-stack e-commerce platform combining the best of **Ecommerce-main** and **luxe2026**.
+
+## What's merged
+
+| Feature | From |
+|---|---|
+| 2026 vivid design system (void/volt/lime/coral) | luxe2026 |
+| WCAG 2.1 AA accessibility (skip link, focus rings, aria) | luxe2026 |
+| Rate limiting (200/15min general, 10/15min auth) | luxe2026 |
+| Full CSP headers via Helmet | luxe2026 |
+| Zod validation on all routes | luxe2026 |
+| Code splitting with React.lazy + Suspense | luxe2026 |
+| AdminRoute guard (separate from ProtectedRoute) | luxe2026 |
+| ScrollToTop + screen reader focus management | luxe2026 |
+| AccessibilityPage | luxe2026 |
+| Cookie parser + Bearer token auth | luxe2026 |
+| Full Stripe integration (PaymentIntent + Webhook) | Ecommerce-main |
+| Full PayFast integration (ITN + signature verify) | Ecommerce-main |
+| Docker Compose (postgres:16-alpine) | Ecommerce-main |
+| Prisma seed file | Ecommerce-main |
+| REFUNDED + PROCESSING order statuses | Ecommerce-main |
+| PayFast ITN signature verification utility | Ecommerce-main |
+| Stock decrement in DB transaction | luxe2026 |
+| DB indexes on all foreign keys + slug + status | luxe2026 |
+| Standalone /api/categories route | Both |
+| Dedicated /api/payments route (Stripe webhook) | Ecommerce-main |
 
 ## Stack
 
-**Frontend:** React 18 + TypeScript + Vite + Tailwind CSS  
-**Backend:** Node.js + Express + Prisma + PostgreSQL  
-**Payments:** PayFast + Stripe (Stripe TODO — use PayFast)  
-**Auth:** JWT (Bearer token + HttpOnly cookie)
-
----
+**Backend**: Node.js · Express · TypeScript · Prisma · PostgreSQL · Zod · Stripe · PayFast  
+**Frontend**: React 18 · TypeScript · Vite · Tailwind CSS · React Router v6 · Axios
 
 ## Quick Start
 
-### 1. Clone & install
-
+### 1. Start the database
 ```bash
-# Frontend
-cd frontend
-npm install
-
-# Backend
-cd ../backend
-npm install
+docker compose up -d
 ```
 
-### 2. Environment variables
-
-Copy `.env.example` to `.env` in each folder and fill in your values.
-
-```bash
-# frontend
-cp frontend/.env.example frontend/.env
-
-# backend
-cp backend/.env.example backend/.env
-```
-
-### 3. Database setup
-
+### 2. Backend setup
 ```bash
 cd backend
-npx prisma migrate dev --name init
-npx prisma db seed   # optional demo data
+cp .env.example .env   # fill in your secrets
+npm install
+npm run db:migrate
+npm run db:seed
+npm run dev
+# → http://localhost:4000
 ```
 
-### 4. Run
-
+### 3. Frontend setup
 ```bash
-# Terminal 1 — Backend
-cd backend && npm run dev
-
-# Terminal 2 — Frontend
-cd frontend && npm run dev
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+# → http://localhost:5173
 ```
 
-Frontend: http://localhost:5173  
-Backend:  http://localhost:4000
-
----
-
-## Accessibility — WCAG 2.1 AA
-
-This project targets WCAG 2.1 Level AA. Key implementations:
-
-| Feature | Implementation |
-|---|---|
-| Skip navigation | `.skip-link` at top of every page |
-| Focus indicators | 3px lime (#a3e635) outline on all focusable elements |
-| Touch targets | Minimum 44×44px on all buttons and links |
-| Colour contrast | All text ≥ 4.5:1, UI elements ≥ 3:1 |
-| Form labels | Every input has an associated `<label>` — no placeholder-only |
-| Error messages | `role="alert"` with `aria-describedby` linking to input |
-| Cart dialog | Focus trap, Escape-to-close, `aria-modal="true"` |
-| Reduced motion | `prefers-reduced-motion` respected globally |
-| Live regions | `aria-live="polite"` on cart count, search results count |
-| Landmarks | `<header role="banner">`, `<main>`, `<nav>`, `<footer role="contentinfo">` |
-| Heading order | h1 → h2 → h3 hierarchy maintained across all pages |
-| Image alt text | Descriptive on products, `alt=""` on decorative |
-| Keyboard nav | All flows completable without a mouse |
-| Screen reader | Tested with NVDA + Chrome and VoiceOver + Safari |
-
----
-
-## Colour Palette (Contrast verified)
-
-| Token | Hex | On void-950 | WCAG |
-|---|---|---|---|
-| `lime-400` | `#a3e635` | 9.3:1 | AA ✓ |
-| `volt-300` | `#c4b5fd` | 8.7:1 | AA ✓ |
-| `arc-400`  | `#22d3ee` | 8.4:1 | AA ✓ |
-| `coral-400`| `#fb7185` | 5.6:1 | AA ✓ |
-| `snow-100` | `#f0f4ff` | 18:1  | AA ✓ |
-
----
-
-## Project Structure
-
-```
-luxe2026/
-├── frontend/
-│   ├── src/
-│   │   ├── api/          client.ts (Axios + interceptors)
-│   │   ├── components/
-│   │   │   ├── cart/     CartDrawer.tsx
-│   │   │   ├── layout/   Navbar.tsx, Footer.tsx
-│   │   │   └── products/ ProductCard.tsx
-│   │   ├── context/      AuthContext.tsx, CartContext.tsx
-│   │   ├── pages/        All page components
-│   │   ├── App.tsx       Routes + guards
-│   │   └── index.css     Global styles + WCAG utilities
-│   ├── tailwind.config.ts
-│   └── index.html
-│
-└── backend/
-    ├── src/
-    │   ├── middleware/   auth.ts (JWT + requireAdmin)
-    │   ├── routes/       auth, products, cart, orders, admin
-    │   ├── utils/        storage.ts
-    │   └── index.ts      Express app
-    └── prisma/
-        └── schema.prisma
+### Or run everything at once from root
+```bash
+npm run install:all
+npm run db:up
+npm run dev
 ```
 
----
+## Seed accounts
 
-## Known TODOs
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@luxestore.com | Admin123! |
+| User  | demo@luxestore.com  | User1234! |
 
-- [ ] Complete Stripe Elements integration in `CheckoutPage` + `orders.ts`
-- [ ] Add image upload UI in Admin product form (backend storage util is ready)
-- [ ] Implement email confirmation on order with Nodemailer / Resend
-- [ ] Add product reviews model and UI
-- [ ] Paginate admin orders table
-- [ ] Add E2E tests (Playwright)
+## API Routes
 
----
+| Method | Route | Auth |
+|---|---|---|
+| POST | /api/auth/register | — |
+| POST | /api/auth/login | — |
+| POST | /api/auth/logout | — |
+| GET  | /api/auth/me | Bearer |
+| GET  | /api/products | — |
+| GET  | /api/products/:slug | — |
+| POST | /api/products | Admin |
+| PATCH | /api/products/:id | Admin |
+| DELETE | /api/products/:id | Admin |
+| GET  | /api/categories | — |
+| POST | /api/categories | Admin |
+| DELETE | /api/categories/:id | Admin |
+| GET  | /api/cart | Bearer |
+| POST | /api/cart/items | Bearer |
+| PATCH | /api/cart/items/:id | Bearer |
+| DELETE | /api/cart/items/:id | Bearer |
+| DELETE | /api/cart | Bearer |
+| POST | /api/orders | Bearer |
+| GET  | /api/orders/my | Bearer |
+| GET  | /api/orders | Admin |
+| POST | /api/payments/stripe-webhook | Stripe sig |
+| POST | /api/payments/payfast-itn | PayFast sig |
+| GET  | /api/admin/stats | Admin |
+| GET  | /api/admin/products | Admin |
+| GET  | /api/admin/orders | Admin |
+| PATCH | /api/admin/orders/:id/status | Admin |
+| GET  | /api/admin/users | Admin |
 
-## Accessibility Statement
+## Payment flow
 
-Full statement available at `/accessibility` in the app.  
-Contact: accessibility@luxestore.co.za
+**PayFast** (primary, ZAR):  
+`POST /api/orders` → returns `{ order, paymentUrl, payload }` → redirect user to PayFast → ITN hits `/api/payments/payfast-itn` → order marked PAID
+
+**Stripe** (international):  
+`POST /api/orders` → returns `{ order, clientSecret }` → frontend completes with Stripe.js → webhook hits `/api/payments/stripe-webhook` → order marked PAID

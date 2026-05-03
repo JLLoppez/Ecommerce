@@ -7,23 +7,43 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ProductType {
+  PHYSICAL
+  DIGITAL
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+// ── Models ───────────────────────────────────────────────────────────────────
+
 model User {
   id        String   @id @default(uuid())
   name      String
   email     String   @unique
   password  String
   role      Role     @default(USER)
+  cart      Cart?
+  orders    Order[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  orders    Order[]
-  cart      Cart?
 
   @@index([email])
-}
-
-enum Role {
-  USER
-  ADMIN
+  @@map("users")
 }
 
 model Category {
@@ -31,6 +51,8 @@ model Category {
   name     String
   slug     String    @unique
   products Product[]
+
+  @@map("categories")
 }
 
 model Product {
@@ -39,27 +61,23 @@ model Product {
   slug        String      @unique
   description String
   price       Float
-  type        ProductType
+  type        ProductType @default(PHYSICAL)
   stock       Int         @default(0)
   imageUrl    String?
-  fileUrl     String?     // For digital products
+  fileUrl     String?     // For digital products (was downloadUrl in v1)
   featured    Boolean     @default(false)
   categoryId  String
   category    Category    @relation(fields: [categoryId], references: [id])
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
   cartItems   CartItem[]
   orderItems  OrderItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
   @@index([slug])
   @@index([categoryId])
   @@index([featured])
   @@index([type])
-}
-
-enum ProductType {
-  PHYSICAL
-  DIGITAL
+  @@map("products")
 }
 
 model Cart {
@@ -69,6 +87,8 @@ model Cart {
   items     CartItem[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+
+  @@map("carts")
 }
 
 model CartItem {
@@ -80,6 +100,7 @@ model CartItem {
   quantity  Int     @default(1)
 
   @@unique([cartId, productId])
+  @@map("cart_items")
 }
 
 model Order {
@@ -89,6 +110,7 @@ model Order {
   status          OrderStatus @default(PENDING)
   total           Float
   paymentMethod   String
+  paymentId       String?     // Stripe PI id or PayFast pf_payment_id
   shippingDetails Json
   items           OrderItem[]
   createdAt       DateTime    @default(now())
@@ -96,6 +118,7 @@ model Order {
 
   @@index([userId])
   @@index([status])
+  @@map("orders")
 }
 
 model OrderItem {
@@ -105,15 +128,8 @@ model OrderItem {
   productId String
   product   Product @relation(fields: [productId], references: [id])
   quantity  Int
-  price     Float   // Snapshot at time of purchase
+  price     Float   // Price snapshot at time of purchase
 
   @@index([orderId])
-}
-
-enum OrderStatus {
-  PENDING
-  PAID
-  SHIPPED
-  DELIVERED
-  CANCELLED
+  @@map("order_items")
 }

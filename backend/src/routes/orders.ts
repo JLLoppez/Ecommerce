@@ -1,10 +1,12 @@
-import { Router, Request, Response } from 'express';
+import { Router, Response } from 'express';
 import { z } from 'zod';
-import crypto from 'crypto';
+import Stripe from 'stripe';
 import { prisma } from '../index';
 import { requireAuth, requireAdmin, AuthRequest } from '../middleware/auth';
+import { buildPayFastPayload, PAYFAST_URL } from '../utils/payfast';
 
 const router = Router();
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', { apiVersion: '2023-10-16' });
 
 const orderSchema = z.object({
   items: z.array(z.object({
@@ -24,7 +26,7 @@ const orderSchema = z.object({
   paymentMethod: z.enum(['PAYFAST', 'STRIPE']),
 });
 
-/* POST /api/orders */
+/* POST /api/orders — create order + initiate payment */
 router.post('/', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const parsed = orderSchema.safeParse(req.body);
@@ -33,7 +35,7 @@ router.post('/', requireAuth, async (req: AuthRequest, res: Response) => {
     }
     const { items, shippingDetails, paymentMethod } = parsed.data;
 
-    // Fetch products & validate stock
+    // Fetch & validate products
     const products = await Promise.all(
       items.map(i => prisma.product.findUnique({ where: { id: i.productId } }))
     );
@@ -46,11 +48,9 @@ router.post('/', requireAuth, async (req: AuthRequest, res: Response) => {
       }
     }
 
-    const total = items.reduce((sum, item, i) => {
-      return sum + products[i]!.price * item.quantity;
-    }, 0);
+    const total = items.reduce((sum, item, i) => sum + products[i]!.price * item.quantity, 0);
 
-    // Create order in transaction
+    // Create order + decrement stock in a single transaction
     const order = await prisma.$transaction(async tx => {
       const o = await tx.order.create({
         data: {
@@ -70,7 +70,7 @@ router.post('/', requireAuth, async (req: AuthRequest, res: Response) => {
         include: { items: { include: { product: true } } },
       });
 
-      // Decrement stock for physical products
+      // Decrement stock for physical products only
       await Promise.all(
         items.map((item, i) => {
           if (products[i]!.type === 'PHYSICAL') {
@@ -85,47 +85,35 @@ router.post('/', requireAuth, async (req: AuthRequest, res: Response) => {
       return o;
     });
 
-    // Build payment URL
+    // ── PayFast ──────────────────────────────────────────────────────────────
     if (paymentMethod === 'PAYFAST') {
-      const pfData = {
-        merchant_id:  process.env.PAYFAST_MERCHANT_ID!,
-        merchant_key: process.env.PAYFAST_MERCHANT_KEY!,
+      const payload = buildPayFastPayload({
+        merchant_id:  process.env.PAYFAST_MERCHANT_ID  || '10000100',
+        merchant_key: process.env.PAYFAST_MERCHANT_KEY || '46f0cd694581a',
         return_url:   `${process.env.FRONTEND_URL}/orders`,
-        cancel_url:   `${process.env.FRONTEND_URL}/checkout`,
-        notify_url:   `${process.env.BACKEND_URL}/api/orders/payfast/webhook`,
+        cancel_url:   `${process.env.FRONTEND_URL}/checkout?cancelled=true`,
+        notify_url:   `${process.env.BACKEND_URL}/api/payments/payfast-itn`,
+        name_first:   shippingDetails.firstName,
+        name_last:    shippingDetails.lastName,
+        email_address: shippingDetails.email,
         m_payment_id: order.id,
         amount:       total.toFixed(2),
         item_name:    `LUXE Order #${order.id.slice(-8).toUpperCase()}`,
-        email_address: shippingDetails.email,
-      };
-      const pfString = Object.entries(pfData)
-        .map(([k, v]) => `${k}=${encodeURIComponent(v ?? '')}`)
-        .join('&');
-      const signature = crypto.createHash('md5').update(pfString + `&passphrase=${process.env.PAYFAST_PASSPHRASE}`).digest('hex');
-
-      const isSandbox = process.env.NODE_ENV !== 'production';
-      const pfBaseUrl = isSandbox
-        ? 'https://sandbox.payfast.co.za/eng/process'
-        : 'https://www.payfast.co.za/eng/process';
-
-      return res.json({
-        order,
-        paymentUrl: `${pfBaseUrl}?${pfString}&signature=${signature}`,
+        item_description: `${items.length} item(s)`,
       });
+
+      return res.json({ order, paymentUrl: PAYFAST_URL, payload });
     }
 
+    // ── Stripe ───────────────────────────────────────────────────────────────
     if (paymentMethod === 'STRIPE') {
-      // TODO: Complete Stripe integration
-      // const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-      // const paymentIntent = await stripe.paymentIntents.create({
-      //   amount: Math.round(total * 100),
-      //   currency: 'zar',
-      //   metadata: { orderId: order.id },
-      // });
-      // return res.json({ order, clientSecret: paymentIntent.client_secret });
-      return res.status(501).json({
-        error: 'Stripe payment is not yet fully integrated. Please use PayFast.',
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount:   Math.round(total * 100), // cents
+        currency: 'zar',
+        metadata: { orderId: order.id, userId: req.user!.id },
       });
+
+      return res.json({ order, clientSecret: paymentIntent.client_secret });
     }
   } catch (err) {
     console.error('[POST /orders]', err);
@@ -133,30 +121,11 @@ router.post('/', requireAuth, async (req: AuthRequest, res: Response) => {
   }
 });
 
-/* POST /api/orders/payfast/webhook */
-router.post('/payfast/webhook', async (req: Request, res: Response) => {
-  try {
-    const { m_payment_id, payment_status } = req.body;
-
-    if (payment_status === 'COMPLETE') {
-      await prisma.order.update({
-        where: { id: m_payment_id },
-        data: { status: 'PAID' },
-      });
-    }
-
-    return res.status(200).send('OK');
-  } catch (err) {
-    console.error('[PayFast webhook]', err);
-    return res.status(500).send('Error');
-  }
-});
-
 /* GET /api/orders/my */
 router.get('/my', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const orders = await prisma.order.findMany({
-      where: { userId: req.user!.id },
+      where:   { userId: req.user!.id },
       orderBy: { createdAt: 'desc' },
       include: {
         items: {
@@ -170,7 +139,7 @@ router.get('/my', requireAuth, async (req: AuthRequest, res: Response) => {
   }
 });
 
-/* GET /api/orders (admin) */
+/* GET /api/orders — admin: all orders */
 router.get('/', requireAuth, requireAdmin, async (_req, res: Response) => {
   try {
     const orders = await prisma.order.findMany({

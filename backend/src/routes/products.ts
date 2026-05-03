@@ -2,11 +2,10 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../index';
 import { requireAuth, requireAdmin, AuthRequest } from '../middleware/auth';
-import { uploadMiddleware, deleteFromStorage } from '../utils/storage';
 
 const router = Router();
 
-/* GET /api/products */
+/* GET /api/products — paginated, filterable */
 router.get('/', async (req: Request, res: Response) => {
   try {
     const {
@@ -24,16 +23,13 @@ router.get('/', async (req: Request, res: Response) => {
     if (featured) where.featured = true;
     if (category) where.category = { slug: category };
 
-    const orderBy: any = ['name','price','stock','createdAt'].includes(sort)
+    const orderBy: any = ['name', 'price', 'stock', 'createdAt'].includes(sort)
       ? { [sort]: dir === 'asc' ? 'asc' : 'desc' }
       : { createdAt: 'desc' };
 
     const [products, total] = await Promise.all([
       prisma.product.findMany({
-        where,
-        orderBy,
-        take,
-        skip,
+        where, orderBy, take, skip,
         include: { category: { select: { id: true, name: true, slug: true } } },
       }),
       prisma.product.count({ where }),
@@ -68,7 +64,8 @@ const productSchema = z.object({
   stock:       z.number().int().min(0).optional().default(0),
   categoryId:  z.string().uuid(),
   featured:    z.boolean().optional().default(false),
-  fileUrl:     z.string().url().optional(),
+  imageUrl:    z.string().url().optional().nullable(),
+  fileUrl:     z.string().url().optional().nullable(),
 });
 
 /* POST /api/products — admin only */
@@ -80,12 +77,12 @@ router.post('/', requireAuth, requireAdmin, async (req: AuthRequest, res: Respon
     }
     const { name, ...rest } = parsed.data;
 
-    // Generate slug
-    const baseSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    let slug = baseSlug;
+    // Auto-generate unique slug
+    const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    let slug = base;
     let n = 1;
     while (await prisma.product.findUnique({ where: { slug } })) {
-      slug = `${baseSlug}-${n++}`;
+      slug = `${base}-${n++}`;
     }
 
     const product = await prisma.product.create({
@@ -93,7 +90,8 @@ router.post('/', requireAuth, requireAdmin, async (req: AuthRequest, res: Respon
       include: { category: true },
     });
     return res.status(201).json(product);
-  } catch {
+  } catch (err) {
+    console.error('[POST /products]', err);
     return res.status(500).json({ error: 'Failed to create product' });
   }
 });
@@ -105,9 +103,25 @@ router.patch('/:id', requireAuth, requireAdmin, async (req: AuthRequest, res: Re
     if (!parsed.success) {
       return res.status(400).json({ error: parsed.error.errors[0].message });
     }
+
+    // If name is changing, regenerate slug
+    const data: any = { ...parsed.data };
+    if (data.name) {
+      const base = data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const existing = await prisma.product.findUnique({ where: { id: req.params.id } });
+      if (existing && existing.name !== data.name) {
+        let slug = base;
+        let n = 1;
+        while (await prisma.product.findUnique({ where: { slug } })) {
+          slug = `${base}-${n++}`;
+        }
+        data.slug = slug;
+      }
+    }
+
     const product = await prisma.product.update({
       where: { id: req.params.id },
-      data: parsed.data,
+      data,
       include: { category: true },
     });
     return res.json(product);
@@ -121,12 +135,6 @@ router.delete('/:id', requireAuth, requireAdmin, async (req: AuthRequest, res: R
   try {
     const product = await prisma.product.findUnique({ where: { id: req.params.id } });
     if (!product) return res.status(404).json({ error: 'Product not found' });
-
-    // Delete image from storage if present
-    if (product.imageUrl) {
-      await deleteFromStorage(product.imageUrl).catch(() => {});
-    }
-
     await prisma.product.delete({ where: { id: req.params.id } });
     return res.json({ message: 'Product deleted' });
   } catch {

@@ -1,0 +1,19 @@
+{
+  "name": "luxe-store",
+  "version": "2.0.0",
+  "description": "Luxe Store — full-stack e-commerce platform (merged Ecommerce-main + luxe2026)",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "install:all": "npm i && cd backend && npm i && cd ../frontend && npm i",
+    "db:up": "docker compose up -d",
+    "db:seed": "cd backend && npm run db:seed",
+    "db:migrate": "cd backend && npm run db:migrate",
+    "db:reset": "cd backend && npm run db:reset"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
