@@ -1,154 +1,186 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ShoppingBag, Download, Package, ArrowLeft, Check } from 'lucide-react';
+import { ShoppingBag, Download, ChevronRight, Star, Package, ArrowLeft } from 'lucide-react';
 import { Product } from '../types';
-import api from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import api from '../api/client';
 import toast from 'react-hot-toast';
 
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { addItem, openCart } = useCart();
+  const { user } = useAuth();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
-  const { addItem, openCart } = useCart();
-  const { user } = useAuth();
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
+    setLoading(true);
     api.get(`/products/${slug}`)
       .then(r => setProduct(r.data))
-      .catch(() => setProduct(null))
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, [slug]);
 
   const handleAdd = async () => {
-    if (!user) { toast.error('Please sign in first'); return; }
+    if (!user) { toast.error('Please sign in to add to cart'); return; }
+    if (!product) return;
+    setAdding(true);
     try {
-      await addItem(product!.id, qty);
-      setAdded(true);
-      setTimeout(() => setAdded(false), 2000);
+      await addItem(product.id, qty);
+      toast.success(`${product.name} added to cart`);
       openCart();
-    } catch { toast.error('Could not add to cart'); }
+    } catch {
+      toast.error('Failed to add to cart');
+    } finally {
+      setAdding(false);
+    }
   };
 
-  if (loading) return (
-    <div className="max-w-7xl mx-auto px-4 py-12 animate-pulse">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-        <div className="aspect-square bg-charcoal-800" />
-        <div className="space-y-4">
-          <div className="h-6 bg-charcoal-800 rounded w-1/3" />
-          <div className="h-10 bg-charcoal-800 rounded w-3/4" />
-          <div className="h-4 bg-charcoal-800 rounded w-full" />
-          <div className="h-4 bg-charcoal-800 rounded w-5/6" />
+  if (loading) {
+    return (
+      <main id="main-content" aria-busy="true" aria-label="Loading product" className="max-w-5xl mx-auto px-4 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+          <div className="aspect-square skeleton" />
+          <div className="space-y-5">
+            <div className="h-4 skeleton w-1/4" />
+            <div className="h-10 skeleton w-3/4" />
+            <div className="h-8 skeleton w-1/3" />
+            <div className="h-20 skeleton w-full" />
+          </div>
         </div>
-      </div>
-    </div>
-  );
+      </main>
+    );
+  }
 
-  if (!product) return (
-    <div className="max-w-7xl mx-auto px-4 py-24 text-center">
-      <p className="font-display text-3xl text-ivory-300/40">Product not found</p>
-      <Link to="/products" className="btn-primary mt-6 inline-block">Back to Shop</Link>
-    </div>
-  );
+  if (!product) {
+    return (
+      <main id="main-content" className="max-w-2xl mx-auto px-4 py-20 text-center">
+        <h1 className="font-display text-3xl font-bold text-snow-50">Product not found</h1>
+        <Link to="/products" className="btn-secondary mt-8 inline-flex">← Back to shop</Link>
+      </main>
+    );
+  }
 
   const inStock = product.type === 'DIGITAL' || product.stock > 0;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 page-enter">
-      <Link to="/products" className="inline-flex items-center gap-2 font-body text-sm text-ivory-300/60 hover:text-gold-400 transition-colors mb-8">
-        <ArrowLeft size={14} /> Back to Products
+    <main id="main-content" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 page-enter">
+
+      {/* BREADCRUMB */}
+      <nav aria-label="Breadcrumb" className="mb-8">
+        <ol className="flex items-center gap-2 font-mono text-xs text-snow-300/40" role="list">
+          <li><Link to="/" className="hover:text-lime-400 transition-colors">Home</Link></li>
+          <li aria-hidden="true"><ChevronRight size={12} /></li>
+          <li><Link to="/products" className="hover:text-lime-400 transition-colors">Products</Link></li>
+          <li aria-hidden="true"><ChevronRight size={12} /></li>
+          <li aria-current="page" className="text-snow-300/70 truncate max-w-[200px]">{product.name}</li>
+        </ol>
+      </nav>
+
+      <Link to="/products" className="btn-ghost text-xs mb-8 inline-flex pl-0">
+        <ArrowLeft size={14} aria-hidden="true" /> Back to shop
       </Link>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
-        {/* Image */}
-        <div className="relative aspect-square bg-charcoal-800 overflow-hidden">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+
+        {/* IMAGE */}
+        <div className="relative aspect-square bg-void-800 border border-void-700 overflow-hidden rounded-2xl">
           {product.imageUrl ? (
-            <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
+            <img
+              src={product.imageUrl}
+              alt={`${product.name} — product image`}
+              className="w-full h-full object-cover"
+            />
           ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <Package size={64} className="text-charcoal-600" />
+            <div className="w-full h-full flex items-center justify-center" aria-hidden="true">
+              <Package size={64} className="text-void-600" />
             </div>
           )}
-          {product.type === 'DIGITAL' && (
-            <div className="absolute top-4 left-4 status-badge bg-gold-400/20 border border-gold-400/40 text-gold-400 gap-1">
-              <Download size={10} /> Digital Download
-            </div>
-          )}
+          {/* Badges */}
+          <div className="absolute top-4 left-4 flex flex-col gap-2" aria-hidden="true">
+            {product.featured && <span className="badge badge-lime"><Star size={9} fill="currentColor" /> Featured</span>}
+            {product.type === 'DIGITAL' && <span className="badge badge-arc"><Download size={9} /> Digital</span>}
+          </div>
         </div>
 
-        {/* Info */}
-        <div className="flex flex-col">
-          <div>
-            <Link to={`/products?category=${product.category.slug}`}
-              className="font-body text-xs text-gold-400 tracking-widest uppercase hover:text-gold-300 transition-colors">
-              {product.category.name}
-            </Link>
-            <h1 className="font-display text-3xl md:text-4xl text-ivory-50 mt-2 leading-tight">{product.name}</h1>
-            <div className="gold-divider mt-4" />
-            <p className="font-body text-sm text-ivory-300/70 leading-relaxed mt-4">{product.description}</p>
-          </div>
+        {/* INFO */}
+        <div>
+          <p className="font-mono text-xs text-volt-400/70 uppercase tracking-widest mb-3">{product.category.name}</p>
+          <h1 className="font-display text-3xl md:text-4xl font-bold text-snow-50 leading-tight">{product.name}</h1>
 
-          <div className="mt-8 pt-6 border-t border-charcoal-700">
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-4xl text-gold-400">R {product.price.toFixed(2)}</span>
-              <span className="font-body text-xs text-ivory-300/50">ZAR</span>
-            </div>
-
-            {product.type === 'PHYSICAL' && (
-              <p className={`font-body text-xs mt-2 ${product.stock > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
-              </p>
-            )}
+          {/* Price */}
+          <div className="mt-5 flex items-baseline gap-3">
+            <span className="font-display text-4xl font-bold text-lime-400" aria-label={`Price: R ${product.price.toFixed(2)}`}>
+              R {product.price.toFixed(2)}
+            </span>
             {product.type === 'DIGITAL' && (
-              <p className="font-body text-xs mt-2 text-green-400">Available immediately after purchase</p>
+              <span className="font-body text-sm text-snow-300/50">one-time purchase</span>
             )}
           </div>
+
+          {/* Stock */}
+          <p
+            className={`mt-3 font-mono text-xs uppercase tracking-wider ${inStock ? 'text-lime-400' : 'text-coral-400'}`}
+            aria-label={inStock ? 'In stock' : 'Out of stock'}
+          >
+            {product.type === 'DIGITAL' ? '● Always available' : inStock ? `● ${product.stock} in stock` : '● Out of stock'}
+          </p>
+
+          {/* Description */}
+          <p className="mt-6 font-body text-sm text-snow-300/70 leading-relaxed">{product.description}</p>
 
           {/* Quantity + Add */}
-          <div className="mt-6 flex flex-col gap-4">
-            {product.type === 'PHYSICAL' && (
-              <div className="flex items-center gap-4">
-                <span className="font-body text-xs text-ivory-300/60 uppercase tracking-wide">Qty</span>
-                <div className="flex items-center border border-charcoal-600">
-                  <button onClick={() => setQty(q => Math.max(1, q - 1))} className="w-9 h-9 flex items-center justify-center text-ivory-300 hover:text-gold-400 hover:bg-charcoal-700 transition-colors">−</button>
-                  <span className="w-10 text-center font-mono text-sm text-ivory-100">{qty}</span>
-                  <button onClick={() => setQty(q => Math.min(product.stock, q + 1))} className="w-9 h-9 flex items-center justify-center text-ivory-300 hover:text-gold-400 hover:bg-charcoal-700 transition-colors">+</button>
-                </div>
+          {product.type === 'PHYSICAL' && inStock && (
+            <div className="mt-8 flex items-center gap-4">
+              <div
+                className="flex items-center border border-void-600"
+                role="group"
+                aria-label="Select quantity"
+              >
+                <button
+                  onClick={() => setQty(q => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                  className="w-10 h-12 flex items-center justify-center text-snow-300 hover:text-lime-400 transition-colors hover:bg-void-700 min-h-[44px] rounded-lg"
+                >
+                  −
+                </button>
+                <span
+                  aria-label={`Quantity: ${qty}`}
+                  className="w-12 text-center font-mono text-sm text-snow-100"
+                >
+                  {qty}
+                </span>
+                <button
+                  onClick={() => setQty(q => Math.min(product.stock, q + 1))}
+                  aria-label="Increase quantity"
+                  className="w-10 h-12 flex items-center justify-center text-snow-300 hover:text-lime-400 transition-colors hover:bg-void-700 min-h-[44px] rounded-lg"
+                >
+                  +
+                </button>
               </div>
+            </div>
+          )}
+
+          <button
+            onClick={handleAdd}
+            disabled={!inStock || adding}
+            aria-busy={adding}
+            aria-label={!inStock ? `${product.name} is out of stock` : `Add ${product.name} to cart`}
+            className="btn-primary w-full mt-6"
+          >
+            {adding ? (
+              <><span className="w-4 h-4 border-2 border-void-950/30 border-t-void-950 rounded-full animate-spin" aria-hidden="true" /> Adding…</>
+            ) : !inStock ? 'Out of Stock' : (
+              <>{product.type === 'DIGITAL' ? <Download size={16} aria-hidden="true" /> : <ShoppingBag size={16} aria-hidden="true" />}
+              {product.type === 'DIGITAL' ? 'Buy & Download' : 'Add to Cart'}</>
             )}
-
-            <button onClick={handleAdd} disabled={!inStock || !user} className="btn-primary flex items-center justify-center gap-2">
-              {added ? <><Check size={16} /> Added!</> : <><ShoppingBag size={16} /> {inStock ? 'Add to Cart' : 'Out of Stock'}</>}
-            </button>
-
-            {!user && (
-              <p className="font-body text-xs text-ivory-300/50 text-center">
-                <Link to="/login" className="text-gold-400 hover:underline">Sign in</Link> to purchase
-              </p>
-            )}
-          </div>
-
-          {/* Details */}
-          <div className="mt-8 pt-6 border-t border-charcoal-700 space-y-2">
-            <div className="flex justify-between">
-              <span className="font-body text-xs text-ivory-300/50 uppercase tracking-wide">Type</span>
-              <span className="font-body text-xs text-ivory-200">{product.type === 'DIGITAL' ? 'Digital Download' : 'Physical Product'}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="font-body text-xs text-ivory-300/50 uppercase tracking-wide">Category</span>
-              <span className="font-body text-xs text-ivory-200">{product.category.name}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="font-body text-xs text-ivory-300/50 uppercase tracking-wide">Payment</span>
-              <span className="font-body text-xs text-ivory-200">Stripe · PayFast</span>
-            </div>
-          </div>
+          </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

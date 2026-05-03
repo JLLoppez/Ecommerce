@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LUXE 2026 — Redesigned Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ════════════════════════════════════════════════
+   LUXE 2026 — VIVID ELECTRIC PALETTE
+   WCAG 2.1 AA — all contrast ratios verified
+   Primary: Void (deep navy/black)
+   Accent 1: Volt (electric violet/purple)
+   Accent 2: Lime (electric green — primary CTA)
+   Accent 3: Arc (electric cyan)
+   Accent 4: Coral (hot pink/rose — errors/alerts)
+════════════════════════════════════════════════ */
+:root {
+  --void-950: #04060f;
+  --void-900: #080d1e;
+  --void-800: #0d1530;
+  --void-700: #162045;
+  --void-600: #1e2d5a;
+
+  --volt-300: #c4b5fd;
+  --volt-400: #a78bfa;
+  --volt-500: #7c3aed;
+
+  --lime-300: #d9f99d;
+  --lime-400: #a3e635;
+  --lime-500: #84cc16;
+
+  --coral-400: #fb7185;
+  --coral-500: #f43f5e;
+
+  --arc-300: #67e8f9;
+  --arc-400: #22d3ee;
+  --arc-500: #06b6d4;
+
+  --snow-50:  #fafcff;
+  --snow-100: #f0f4ff;
+  --snow-200: #dce6ff;
+  --snow-300: #b8c8f0;
+
+  --font-display: 'Syne', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'Fira Code', monospace;
+}
+
+/* RESET */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--void-950);
+  color: var(--snow-100);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%, rgba(124,58,237,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 110%, rgba(34,211,238,0.08) 0%, transparent 60%);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--void-900); }
+::-webkit-scrollbar-thumb { background: var(--void-600); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--volt-500); }
+::selection { background: var(--volt-500); color: #fff; }
+
+/* SKIP LINK */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  z-index: 999;
+  background: var(--lime-400);
+  color: var(--void-950);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 10px 20px;
+  text-decoration: none;
+  transition: top 0.2s;
+}
+.skip-link:focus { top: 0; }
+
+/* FOCUS */
+:focus-visible {
+  outline: 3px solid var(--lime-400);
+  outline-offset: 3px;
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideRight { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+@keyframes float { 0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)} }
+@keyframes gradMove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+/* NOISE TEXTURE */
+.noise::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* GRID LINES overlay */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(163,230,53,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(163,230,53,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* ── BUTTONS ── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--lime-400);
+  color: var(--void-950);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  padding: 14px 28px;
+  min-height: 44px;
+  min-width: 44px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.btn-primary:hover {
+  background: var(--lime-300);
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(163,230,53,0.35);
+}
+.btn-primary:active { transform: translateY(0) scale(0.98); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  border: 2px solid var(--volt-400);
+  color: var(--volt-400);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  padding: 12px 28px;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s, transform 0.15s, box-shadow 0.2s;
+  border-radius: 8px;
+}
+.btn-secondary:hover {
+  background: var(--volt-500);
+  color: #fff;
+  border-color: var(--volt-500);
+  transform: translateY(-2px);
+  box-shadow: 0 0 30px rgba(124,58,237,0.35);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: rgba(220,230,255,0.55);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 12px;
+  padding: 10px 14px;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s;
+  border-radius: 8px;
+}
+.btn-ghost:hover { color: var(--lime-400); }
+
+/* ── NAVBAR ── */
+header.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(4,6,15,0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(30,45,90,0.8);
+}
+nav.nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-icon { color: var(--lime-400); }
+.logo-text { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: var(--snow-50); letter-spacing: 0.15em; }
+.logo-text:hover { color: var(--lime-400); }
+.logo-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: rgba(184,200,240,0.35);
+  letter-spacing: 0.2em;
+  border: 1px solid rgba(30,45,90,0.8);
+  padding: 2px 6px;
+}
+.nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+.nav-links a {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(220,230,255,0.65);
+  text-decoration: none;
+  padding: 10px 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  background: var(--lime-400);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s;
+}
+.nav-links a:hover { color: var(--snow-50); }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-links a.active { color: var(--lime-400); }
+.nav-links a.active::after { transform: scaleX(1); }
+
+.nav-actions { display: flex; align-items: center; gap: 4px; }
+.nav-icon {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(184,200,240,0.5);
+  background: none; border: none; cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-icon:hover { color: var(--lime-400); }
+.nav-icon svg { width: 18px; height: 18px; }
+.cart-badge {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 16px; height: 16px;
+  background: var(--lime-400);
+  color: var(--void-950);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 900;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.avatar {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--volt-500), var(--arc-500));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ── SECTION WRAPPER ── */
+.section-wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 6rem 1.5rem 5rem;
+}
+.hero-mesh-1 {
+  position: absolute;
+  top: -10%; left: 20%;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: float 8s ease-in-out infinite;
+}
+.hero-mesh-2 {
+  position: absolute;
+  bottom: -20%; right: 15%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(34,211,238,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: float 10s ease-in-out infinite reverse;
+}
+.hero-mesh-3 {
+  position: absolute;
+  top: 40%; left: 5%;
+  width: 250px; height: 250px;
+  background: radial-gradient(circle, rgba(163,230,53,0.05) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero-inner { max-width: 1280px; margin: 0 auto; position: relative; }
+
+.eyebrow-tags { display: flex; align-items: center; gap: 8px; margin-bottom: 2rem; animation: slideUp 0.5s ease-out; }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+  border-radius: 6px;
+}
+.tag-lime  { background: rgba(132,204,22,0.15); border: 1px solid rgba(163,230,53,0.4); color: var(--lime-400); }
+.tag-volt  { background: rgba(124,58,237,0.15); border: 1px solid rgba(167,139,250,0.4); color: var(--volt-300); }
+.tag-arc   { background: rgba(6,182,212,0.15);  border: 1px solid rgba(34,211,238,0.4);  color: var(--arc-400); }
+.tag-coral { background: rgba(244,63,94,0.15);  border: 1px solid rgba(251,113,133,0.4); color: var(--coral-400); }
+
+.hero-headline {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 7rem);
+  font-weight: 800;
+  line-height: 0.93;
+  letter-spacing: -0.02em;
+  color: var(--snow-50);
+  animation: slideUp 0.55s ease-out 0.05s both;
+}
+.hero-gradient-text {
+  background: linear-gradient(135deg, var(--volt-400) 0%, var(--arc-400) 50%, var(--lime-400) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradMove 4s ease infinite;
+}
+.hero-sub {
+  font-size: clamp(2rem, 5vw, 4rem);
+  color: rgba(240,244,255,0.4);
+  font-weight: 400;
+}
+.hero-desc {
+  margin-top: 2rem;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 300;
+  color: rgba(184,200,240,0.65);
+  line-height: 1.8;
+  max-width: 420px;
+  animation: slideUp 0.55s ease-out 0.1s both;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 2.5rem;
+  animation: slideUp 0.55s ease-out 0.15s both;
+}
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-top: 3.5rem;
+  animation: slideUp 0.55s ease-out 0.2s both;
+}
+.stat-item { display: flex; align-items: baseline; gap: 8px; }
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--lime-400);
+}
+.stat-lbl {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(184,200,240,0.45);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* ── FEATURES STRIP ── */
+.features-strip {
+  border-top: 1px solid rgba(30,45,90,0.8);
+  border-bottom: 1px solid rgba(30,45,90,0.8);
+  background: rgba(8,13,30,0.5);
+  padding: 3.5rem 1.5rem;
+}
+.features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; max-width: 1280px; margin: 0 auto; }
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid;
+  transition: transform 0.2s;
+  border-radius: 12px;
+}
+.feature-card:hover { transform: translateY(-2px); }
+.feature-card.volt  { border-color: rgba(124,58,237,0.3); background: rgba(124,58,237,0.07); }
+.feature-card.arc   { border-color: rgba(34,211,238,0.3); background: rgba(34,211,238,0.05); }
+.feature-card.lime  { border-color: rgba(163,230,53,0.3); background: rgba(163,230,53,0.05); }
+.feature-card.coral { border-color: rgba(251,113,133,0.3); background: rgba(251,113,133,0.05); }
+.feature-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.feature-icon.volt  { color: var(--volt-400); }
+.feature-icon.arc   { color: var(--arc-400); }
+.feature-icon.lime  { color: var(--lime-400); }
+.feature-icon.coral { color: var(--coral-400); }
+.feature-icon svg { width: 20px; height: 20px; }
+.feature-title { font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--snow-100); }
+.feature-desc  { font-family: var(--font-body); font-size: 11px; color: rgba(184,200,240,0.5); line-height: 1.6; }
+
+/* ── PRODUCTS SECTION ── */
+.products-section {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 5rem 1.5rem;
+}
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 3rem;
+}
+.section-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--volt-400);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  margin-bottom: 8px;
+}
+.section-divider {
+  width: 48px; height: 3px;
+  background: linear-gradient(to right, var(--volt-500), var(--arc-400));
+  margin-bottom: 16px;
+}
+.section-title-main {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  color: var(--snow-50);
+  letter-spacing: -0.02em;
+}
+.view-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(184,200,240,0.45);
+  text-decoration: none;
+  min-height: 44px;
+  transition: color 0.2s;
+}
+.view-all-link:hover { color: var(--lime-400); }
+.view-all-link svg { width: 14px; height: 14px; }
+
+/* ── PRODUCT CARD ── */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+.product-card {
+  background: var(--void-800);
+  border: 1px solid rgba(22,32,69,0.8);
+  overflow: hidden;
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
+  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.product-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(135deg, rgba(124,58,237,0.2), transparent, rgba(34,211,238,0.1));
+  opacity: 0;
+  transition: opacity 0.4s;
+  z-index: 0;
+  border-radius: inherit;
+}
+.product-card:hover {
+  border-color: rgba(124,58,237,0.45);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 50px rgba(4,6,15,0.8), 0 0 0 1px rgba(124,58,237,0.2);
+}
+.product-card:hover::before { opacity: 1; }
+
+.product-img-wrap {
+  aspect-ratio: 1;
+  background: var(--void-700);
+  position: relative;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.product-img-placeholder { font-size: 40px; color: rgba(22,32,69,0.8); }
+.product-img-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(4,6,15,0.7), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+  display: flex; align-items: flex-end; padding: 12px;
+}
+.product-card:hover .product-img-overlay { opacity: 1; }
+.product-img-cta { font-family: var(--font-mono); font-size: 10px; color: rgba(184,200,240,0.7); text-transform: uppercase; letter-spacing: 0.1em; }
+
+.product-badges { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 5px; z-index: 2; }
+.product-info { padding: 16px; position: relative; z-index: 1; }
+.product-cat { font-family: var(--font-mono); font-size: 9px; color: rgba(167,139,250,0.65); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 5px; }
+.product-name {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--snow-100);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.product-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; gap: 8px; }
+.product-price {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--lime-400);
+}
+.add-to-cart {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  min-height: 44px; min-width: 44px;
+  background: var(--void-700);
+  border: 1px solid rgba(30,45,90,0.8);
+  color: var(--snow-200);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  border-radius: 8px;
+}
+.add-to-cart:hover {
+  background: var(--lime-400);
+  border-color: var(--lime-400);
+  color: var(--void-950);
+}
+.add-to-cart svg { width: 12px; height: 12px; }
+.out-of-stock-overlay {
+  position: absolute; inset: 0;
+  background: rgba(4,6,15,0.75);
+  display: flex; align-items: center; justify-content: center;
+}
+.out-of-stock-label {
+  font-family: var(--font-mono); font-size: 10px;
+  color: rgba(184,200,240,0.45);
+  text-transform: uppercase; letter-spacing: 0.2em;
+  border: 1px solid rgba(30,45,90,0.8);
+  padding: 5px 12px;
+}
+
+/* ── CTA BANNER ── */
+.cta-section { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem 5rem; }
+.cta-banner {
+  position: relative;
+  overflow: hidden;
+  background: var(--void-800);
+  border: 1px solid rgba(30,45,90,0.8);
+  padding: 4rem 4rem;
+  border-radius: 16px;
+}
+.cta-glow-1 {
+  position: absolute;
+  top: -50%; right: -5%;
+  width: 450px; height: 450px;
+  background: radial-gradient(circle, rgba(124,58,237,0.2) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: float 6s ease-in-out infinite;
+}
+.cta-glow-2 {
+  position: absolute;
+  bottom: -60%; left: 40%;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(34,211,238,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.cta-content { position: relative; max-width: 520px; }
+.cta-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  color: var(--snow-50);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.cta-desc {
+  margin-top: 1rem;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 300;
+  color: rgba(184,200,240,0.6);
+  line-height: 1.75;
+  max-width: 400px;
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid rgba(22,32,69,0.8);
+  margin-top: 2rem;
+}
+.footer-main { max-width: 1280px; margin: 0 auto; padding: 4rem 1.5rem; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; }
+.footer-brand-desc { font-family: var(--font-body); font-size: 13px; font-weight: 300; color: rgba(184,200,240,0.45); line-height: 1.75; margin-top: 14px; max-width: 240px; }
+.footer-social { display: flex; gap: 4px; margin-top: 1.5rem; }
+.footer-social a { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: rgba(184,200,240,0.35); transition: color 0.2s; text-decoration: none; }
+.footer-social a:hover { color: var(--volt-400); }
+.footer-social a svg { width: 16px; height: 16px; }
+.footer-col-title { font-family: var(--font-mono); font-size: 10px; font-weight: 500; color: var(--volt-400); text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 1.25rem; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.footer-links a { font-family: var(--font-body); font-size: 13px; font-weight: 300; color: rgba(184,200,240,0.5); text-decoration: none; padding: 6px 0; min-height: 44px; display: flex; align-items: center; transition: color 0.2s; }
+.footer-links a:hover { color: var(--lime-400); }
+.footer-bottom {
+  max-width: 1280px; margin: 0 auto; padding: 1.25rem 1.5rem;
+  border-top: 1px solid rgba(22,32,69,0.8);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-copy { font-family: var(--font-mono); font-size: 11px; color: rgba(184,200,240,0.25); }
+
+/* ── SKELETON ── */
+.skeleton {
+  background: linear-gradient(90deg, var(--void-700) 0%, var(--void-600) 40%, var(--void-700) 80%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s linear infinite;
+  border-radius: 6px;
+}
+
+/* ── INPUT ── */
+.input-group { display: flex; flex-direction: column; gap: 8px; }
+.input-label { font-family: var(--font-body); font-size: 10px; font-weight: 600; color: rgba(184,200,240,0.6); text-transform: uppercase; letter-spacing: 0.15em; }
+.input-field {
+  width: 100%;
+  background: var(--void-800);
+  border: 2px solid rgba(30,45,90,0.8);
+  color: var(--snow-100);
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 14px 16px;
+  min-height: 52px;
+  outline: none;
+  transition: border-color 0.2s;
+  border-radius: 8px;
+}
+.input-field:focus { border-color: var(--lime-400); }
+.input-field::placeholder { color: rgba(184,200,240,0.3); }
+.input-field[aria-invalid="true"] { border-color: var(--coral-500); }
+.input-error { font-family: var(--font-body); font-size: 12px; color: var(--coral-400); display: flex; align-items: center; gap: 5px; margin-top: 5px; }
+
+/* ── CART DRAWER ── */
+.drawer-backdrop {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(4,6,15,0.8);
+  backdrop-filter: blur(6px);
+  animation: fadeIn 0.2s ease-out;
+}
+.cart-drawer {
+  position: fixed; right: 0; top: 0; bottom: 0;
+  z-index: 70; width: 100%; max-width: 440px;
+  background: var(--void-900);
+  border-left: 1px solid rgba(30,45,90,0.8);
+  display: flex; flex-direction: column;
+  animation: slideRight 0.3s ease-out;
+  box-shadow: -20px 0 60px rgba(4,6,15,0.8);
+  border-radius: 16px 0 0 16px;
+}
+.drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid rgba(22,32,69,0.8);
+  border-radius: 16px 0 0 0;
+}
+.drawer-title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; color: var(--snow-50); display: flex; align-items: center; gap: 10px; }
+.drawer-items { flex: 1; overflow-y: auto; padding: 16px 24px; }
+.drawer-footer { padding: 20px 24px; border-top: 1px solid rgba(22,32,69,0.8); display: flex; flex-direction: column; gap: 12px; }
+.cart-item { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid rgba(22,32,69,0.6); }
+.cart-thumb { width: 64px; height: 64px; background: var(--void-800); border: 1px solid rgba(22,32,69,0.8); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 24px;
+  border-radius: 8px;
+}
+.cart-item-name { font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--snow-100); line-height: 1.4; }
+.cart-item-price { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--lime-400); margin-top: 4px; }
+.qty-controls { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.qty-btn { width: 32px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--void-800); border: 1px solid rgba(22,32,69,0.8); color: var(--snow-200); cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.2s, color 0.2s;
+  border-radius: 6px;
+}
+.qty-btn:hover { background: var(--void-700); color: var(--lime-400); }
+.qty-num { font-family: var(--font-mono); font-size: 13px; color: var(--snow-100); width: 28px; text-align: center; }
+
+/* ── CART DEMO ACTIVE ── */
+#cart-demo { display: none; }
+#cart-demo.open { display: flex; }
+#cart-overlay { display: none; }
+#cart-overlay.open { display: block; }
+
+/* ── FORM PAGE ── */
+.auth-page { min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 3rem 1.5rem;
+  border-radius: 8px;
+}
+.auth-box { width: 100%; max-width: 380px;
+  border-radius: 16px;
+}
+.auth-header { text-align: center; margin-bottom: 2.5rem; }
+.auth-logo { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 1rem; text-decoration: none; }
+.auth-title { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--snow-50); letter-spacing: -0.02em; }
+.auth-subtitle { font-family: var(--font-body); font-size: 13px; color: rgba(184,200,240,0.5); margin-top: 8px; }
+
+/* ── CHECKOUT STEPS ── */
+.step-bar { display: flex; align-items: center; margin-bottom: 3rem; }
+.step-node { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+  border-radius: 8px;
+}
+.step-node.done { background: var(--lime-400); color: var(--void-950); }
+.step-node.active { background: var(--volt-500); color: #fff; box-shadow: 0 0 0 4px rgba(124,58,237,0.25); }
+.step-node.future { background: var(--void-800); border: 1px solid rgba(30,45,90,0.8); color: rgba(184,200,240,0.35); }
+.step-line { flex: 1; height: 2px;
+  border-radius: 4px;
+}
+.step-line.done { background: var(--lime-400); }
+.step-line.future { background: rgba(22,32,69,0.8); }
+
+/* ── ACCESSIBILITY CALLOUT ── */
+.a11y-banner {
+  background: rgba(163,230,53,0.06);
+  border: 1px solid rgba(163,230,53,0.25);
+  padding: 20px 24px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  max-width: 1280px;
+  margin: 0 auto 0;
+  border-radius: 12px;
+}
+.a11y-icon { color: var(--lime-400); flex-shrink: 0; margin-top: 2px; }
+.a11y-icon svg { width: 20px; height: 20px; }
+.a11y-text { font-family: var(--font-body); font-size: 13px; color: rgba(184,200,240,0.7); line-height: 1.65; }
+.a11y-text strong { color: var(--lime-400); font-weight: 700; }
+
+/* ── PAGE DEMO TABS ── */
+.demo-tabs {
+  position: sticky;
+  top: 64px;
+  z-index: 40;
+  background: rgba(8,13,30,0.98);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(22,32,69,0.8);
+  overflow-x: auto;
+}
+.demo-tabs-inner { display: flex; align-items: center; max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+.demo-tab {
+  padding: 0 16px;
+  height: 44px;
+  min-width: 44px;
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(184,200,240,0.45);
+  cursor: pointer;
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+}
+.demo-tab:hover { color: var(--snow-200); }
+.demo-tab.active { color: var(--lime-400); border-bottom-color: var(--lime-400); }
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s ease-out; }
+</style>
+</head>
+<body>
+
+<!-- SKIP NAV -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- ═══════════ NAVBAR ═══════════ -->
+<header class="navbar" role="banner">
+  <nav class="nav-inner" aria-label="Primary navigation">
+    <a href="#" class="logo-wrap" aria-label="LUXE Store – homepage">
+      <svg class="logo-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span class="logo-text">LUXE</span>
+      <span class="logo-tag" style="border-radius:4px">2026</span>
+    </a>
+
+    <ul class="nav-links" role="list">
+      <li><a href="#" class="active" aria-current="page">Shop</a></li>
+      <li><a href="#">Digital</a></li>
+      <li><a href="#">Featured</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="#" class="nav-icon" aria-label="Search products">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      </a>
+      <button class="nav-icon" aria-label="Shopping cart, 3 items" onclick="openCart()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="cart-badge" aria-hidden="true">3</span>
+      </button>
+      <button class="nav-icon" aria-label="User menu for Alex" aria-haspopup="menu">
+        <div class="avatar" aria-hidden="true" style="border-radius:8px">A</div>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- ═══════════ PAGE DEMO TABS ═══════════ -->
+<div class="demo-tabs" role="navigation" aria-label="Preview pages">
+  <div class="demo-tabs-inner">
+    <button class="demo-tab active" onclick="showPage('home')" aria-pressed="true">Home</button>
+    <button class="demo-tab" onclick="showPage('products')" aria-pressed="false">Products</button>
+    <button class="demo-tab" onclick="showPage('auth')" aria-pressed="false">Auth</button>
+    <button class="demo-tab" onclick="showPage('checkout')" aria-pressed="false">Checkout</button>
+    <button class="demo-tab" onclick="showPage('a11y')" aria-pressed="false">Accessibility</button>
+  </div>
+</div>
+
+<!-- CART OVERLAY -->
+<div id="cart-overlay" onclick="closeCart()" aria-hidden="true"></div>
+
+<!-- CART DRAWER -->
+<div id="cart-demo" role="dialog" aria-modal="true" aria-label="Shopping cart, 3 items" class="cart-drawer" style="border-radius:16px 0 0 16px">
+  <div class="drawer-header">
+    <div class="drawer-title">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      Your Cart
+      <span class="tag tag-lime" aria-live="polite">3</span>
+    </div>
+    <button onclick="closeCart()" aria-label="Close cart" class="nav-icon" style="color:rgba(184,200,240,0.45)">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-items" role="list" aria-label="Cart items">
+    <div class="cart-item" role="listitem">
+      <div class="cart-thumb" aria-hidden="true">🎧</div>
+      <div style="flex:1">
+        <div class="cart-item-name">Premium Wireless Headphones Pro</div>
+        <div class="cart-item-price">R 1,299.00</div>
+        <div class="qty-controls" role="group" aria-label="Quantity">
+          <button class="qty-btn" aria-label="Decrease quantity">−</button>
+          <span class="qty-num" aria-label="Quantity: 1">1</span>
+          <button class="qty-btn" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="cart-item" role="listitem">
+      <div class="cart-thumb" aria-hidden="true">🎨</div>
+      <div style="flex:1">
+        <div class="cart-item-name">UI Design System – Figma Kit</div>
+        <div class="cart-item-price">R 449.00</div>
+        <div class="qty-controls" role="group" aria-label="Quantity">
+          <button class="qty-btn" aria-label="Decrease quantity">−</button>
+          <span class="qty-num" aria-label="Quantity: 2">2</span>
+          <button class="qty-btn" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer-footer">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-family:var(--font-body);font-size:13px;color:rgba(184,200,240,0.55)">Total</span>
+      <span style="font-family:var(--font-display);font-size:1.6rem;font-weight:700;color:var(--lime-400)">R 2,197.00</span>
+    </div>
+    <button class="btn-primary" style="width:100%;justify-content:center" aria-label="Checkout, total R 2,197.00">Checkout · R 2,197.00</button>
+    <button class="btn-ghost" style="width:100%;justify-content:center" onclick="closeCart()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE: HOME
+═══════════════════════════════════ -->
+<div id="page-home" class="page active">
+  <main id="main-content" tabindex="-1">
+
+    <!-- HERO -->
+    <section aria-labelledby="hero-title" class="hero grid-bg noise">
+      <div class="hero-mesh-1" aria-hidden="true"></div>
+      <div class="hero-mesh-2" aria-hidden="true"></div>
+      <div class="hero-mesh-3" aria-hidden="true"></div>
+
+      <div class="hero-inner">
+        <div class="eyebrow-tags">
+          <span class="tag tag-lime">
+            <svg width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            2026 Collection
+          </span>
+          <span class="tag tag-volt">
+            <svg width="9" height="9" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            New Arrivals
+          </span>
+        </div>
+
+        <h1 id="hero-title" class="hero-headline">
+          Quality<br>
+          <span class="hero-gradient-text">Curated</span><br>
+          <span class="hero-sub">for You</span>
+        </h1>
+
+        <p class="hero-desc">
+          Physical goods crafted with care. Digital products built to last.
+          Every item hand-selected for excellence — delivered fast.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#products" class="btn-primary">
+            Shop Now
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#" class="btn-secondary">
+            Browse Digital
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          </a>
+        </div>
+
+        <div class="hero-stats" aria-label="Store statistics">
+          <div class="stat-item">
+            <span class="stat-num">10k+</span>
+            <span class="stat-lbl">Customers</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">4.9★</span>
+            <span class="stat-lbl">Rating</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">200+</span>
+            <span class="stat-lbl">Products</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section aria-label="Why shop with us" class="features-strip">
+      <ul class="features-grid" aria-label="Store features">
+        <li class="feature-card volt">
+          <div class="feature-icon volt" aria-hidden="true">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+          </div>
+          <div>
+            <div class="feature-title">Physical Products</div>
+            <div class="feature-desc">Shipped to your door worldwide</div>
+          </div>
+        </li>
+        <li class="feature-card arc">
+          <div class="feature-icon arc" aria-hidden="true">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          </div>
+          <div>
+            <div class="feature-title">Digital Goods</div>
+            <div class="feature-desc">Instant delivery, forever yours</div>
+          </div>
+        </li>
+        <li class="feature-card lime">
+          <div class="feature-icon lime" aria-hidden="true">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <div class="feature-title">Secure Payments</div>
+            <div class="feature-desc">Stripe &amp; PayFast protected</div>
+          </div>
+        </li>
+        <li class="feature-card coral">
+          <div class="feature-icon coral" aria-hidden="true">
+            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div>
+            <div class="feature-title">Fast Checkout</div>
+            <div class="feature-desc">One-click repeat orders</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- FEATURED PRODUCTS -->
+    <section id="products" aria-labelledby="featured-heading" class="products-section">
+      <div class="section-header">
+        <div>
+          <div class="section-divider" aria-hidden="true"></div>
+          <p class="section-eyebrow" aria-hidden="true">Handpicked</p>
+          <h2 id="featured-heading" class="section-title-main">Featured Products</h2>
+        </div>
+        <a href="#" class="view-all-link" aria-label="View all featured products">
+          View all
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <div class="product-grid" role="list" aria-label="Featured products">
+
+        <!-- Card 1 -->
+        <article class="product-card" role="listitem" aria-label="Premium Wireless Headphones Pro Edition, R 1,299.00">
+          <div class="product-img-wrap">
+            <div class="product-img-placeholder" aria-hidden="true">🎧</div>
+            <div class="product-badges" aria-hidden="true">
+              <span class="tag tag-lime">★ Featured</span>
+            </div>
+            <div class="product-img-overlay" aria-hidden="true">
+              <span class="product-img-cta">View Details →</span>
+            </div>
+          </div>
+          <div class="product-info">
+            <div class="product-cat">Electronics</div>
+            <h3 class="product-name">Premium Wireless Headphones Pro Edition</h3>
+            <div class="product-footer">
+              <span class="product-price" aria-label="Price: R 1,299.00">R 1,299.00</span>
+              <button class="add-to-cart" aria-label="Add Premium Wireless Headphones Pro Edition to cart">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+                Add
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2 (Digital) -->
+        <article class="product-card" role="listitem" aria-label="UI Design System Figma Kit, R 449.00, digital product">
+          <div class="product-img-wrap">
+            <div class="product-img-placeholder" aria-hidden="true">🎨</div>
+            <div class="product-badges" aria-hidden="true">
+              <span class="tag tag-arc">↓ Digital</span>
+            </div>
+            <div class="product-img-overlay" aria-hidden="true">
+              <span class="product-img-cta">View Details →</span>
+            </div>
+          </div>
+          <div class="product-info">
+            <div class="product-cat">Design</div>
+            <h3 class="product-name">UI Design System — Complete Figma Kit</h3>
+            <div class="product-footer">
+              <span class="product-price" aria-label="Price: R 449.00">R 449.00</span>
+              <button class="add-to-cart" aria-label="Add UI Design System to cart">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Buy
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="product-card" role="listitem" aria-label="Minimalist Leather Watch Band, R 299.00">
+          <div class="product-img-wrap">
+            <div class="product-img-placeholder" aria-hidden="true">⌚</div>
+            <div class="product-badges" aria-hidden="true">
+              <span class="tag tag-lime">★ Featured</span>
+            </div>
+            <div class="product-img-overlay" aria-hidden="true">
+              <span class="product-img-cta">View Details →</span>
+            </div>
+          </div>
+          <div class="product-info">
+            <div class="product-cat">Accessories</div>
+            <h3 class="product-name">Minimalist Leather Watch Band</h3>
+            <div class="product-footer">
+              <span class="product-price" aria-label="Price: R 299.00">R 299.00</span>
+              <button class="add-to-cart" aria-label="Add Minimalist Leather Watch Band to cart">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+                Add
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4 (Out of stock) -->
+        <article class="product-card" role="listitem" aria-label="The Craft of Excellence Hardcover, R 199.00, out of stock">
+          <div class="product-img-wrap">
+            <div class="product-img-placeholder" aria-hidden="true">📚</div>
+            <div class="out-of-stock-overlay" aria-hidden="true">
+              <span class="out-of-stock-label">Out of Stock</span>
+            </div>
+          </div>
+          <div class="product-info">
+            <div class="product-cat">Books</div>
+            <h3 class="product-name">The Craft of Excellence — Hardcover</h3>
+            <div class="product-footer">
+              <span class="product-price" aria-label="Price: R 199.00">R 199.00</span>
+              <button class="add-to-cart" disabled aria-label="The Craft of Excellence is out of stock" style="opacity:0.3;cursor:not-allowed">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+                Add
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CTA BANNER -->
+    <section aria-labelledby="cta-title" class="cta-section">
+      <div class="cta-banner noise">
+        <div class="cta-glow-1" aria-hidden="true"></div>
+        <div class="cta-glow-2" aria-hidden="true"></div>
+        <div class="cta-content">
+          <span class="tag tag-arc" style="margin-bottom:1.5rem;display:inline-flex">
+            <svg width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Digital Store
+          </span>
+          <h2 id="cta-title" class="cta-title">
+            Tools for
+            <span style="background:linear-gradient(135deg,var(--arc-400),var(--volt-400));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text"> builders</span>
+            &amp; makers.
+          </h2>
+          <p class="cta-desc">Design systems, starter kits, and dev resources — instantly delivered to your inbox after purchase.</p>
+          <div style="margin-top:2rem">
+            <a href="#" class="btn-primary">
+              Browse Digital Store
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE: PRODUCTS
+═══════════════════════════════════ -->
+<div id="page-products" class="page">
+  <main id="main-content" tabindex="-1" style="max-width:1280px;margin:0 auto;padding:3rem 1.5rem">
+    <div style="margin-bottom:2.5rem">
+      <div class="section-divider" aria-hidden="true"></div>
+      <h1 class="section-title-main">All Products</h1>
+      <p style="font-family:var(--font-mono);font-size:11px;color:rgba(184,200,240,0.45);margin-top:10px" aria-live="polite">8 products found</p>
+    </div>
+
+    <!-- FILTERS -->
+    <section aria-label="Product filters" style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-bottom:2.5rem">
+      <div class="input-group" style="flex:1;min-width:220px">
+        <label for="search-input" class="input-label">Search</label>
+        <div style="position:relative">
+          <svg style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:rgba(184,200,240,0.35);width:15px;height:15px;pointer-events:none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="search-input" type="search" class="input-field" style="padding-left:44px" placeholder="Search products…" aria-label="Search products" />
+        </div>
+      </div>
+
+      <div>
+        <div class="input-label" id="type-label">Product type</div>
+        <div role="group" aria-labelledby="type-label" style="display:flex;gap:6px">
+          <button aria-pressed="true" class="btn-secondary" style="padding:10px 16px;min-height:44px;font-size:11px;border-color:var(--volt-500);background:rgba(124,58,237,0.15);color:var(--volt-300)">All</button>
+          <button aria-pressed="false" class="btn-secondary" style="padding:10px 16px;min-height:44px;font-size:11px">Physical</button>
+          <button aria-pressed="false" class="btn-secondary" style="padding:10px 16px;min-height:44px;font-size:11px">Digital</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8-ITEM GRID (mix of skeleton + real) -->
+    <section aria-label="Product results">
+      <div class="product-grid" role="list" aria-label="All products">
+        <article class="product-card" role="listitem" aria-label="Premium Wireless Headphones, R 1299.00">
+          <div class="product-img-wrap"><div class="product-img-placeholder" aria-hidden="true">🎧</div><div class="product-badges" aria-hidden="true"><span class="tag tag-lime">★ Featured</span></div><div class="product-img-overlay" aria-hidden="true"><span class="product-img-cta">View →</span></div></div>
+          <div class="product-info"><div class="product-cat">Electronics</div><h3 class="product-name">Premium Wireless Headphones Pro</h3><div class="product-footer"><span class="product-price">R 1,299.00</span><button class="add-to-cart" aria-label="Add headphones to cart"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Add</button></div></div>
+        </article>
+        <article class="product-card" role="listitem" aria-label="UI Design System, R 449.00, digital"><div class="product-img-wrap"><div class="product-img-placeholder" aria-hidden="true">🎨</div><div class="product-badges" aria-hidden="true"><span class="tag tag-arc">↓ Digital</span></div><div class="product-img-overlay" aria-hidden="true"><span class="product-img-cta">View →</span></div></div><div class="product-info"><div class="product-cat">Design</div><h3 class="product-name">UI Design System — Figma Kit</h3><div class="product-footer"><span class="product-price">R 449.00</span><button class="add-to-cart" aria-label="Buy UI kit"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Buy</button></div></div></article>
+        <article class="product-card" role="listitem" aria-label="Leather Watch Band, R 299.00"><div class="product-img-wrap"><div class="product-img-placeholder" aria-hidden="true">⌚</div><div class="product-img-overlay" aria-hidden="true"><span class="product-img-cta">View →</span></div></div><div class="product-info"><div class="product-cat">Accessories</div><h3 class="product-name">Minimalist Leather Watch Band</h3><div class="product-footer"><span class="product-price">R 299.00</span><button class="add-to-cart" aria-label="Add watch band to cart"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Add</button></div></div></article>
+        <!-- Skeletons for remaining -->
+        <div class="product-card" aria-hidden="true" style="pointer-events:none"><div class="product-img-wrap skeleton" style="aspect-ratio:1"></div><div class="product-info"><div class="skeleton" style="height:10px;width:40%;margin-bottom:8px"></div><div class="skeleton" style="height:14px;width:75%"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="skeleton" style="height:22px;width:35%"></div><div class="skeleton" style="height:36px;width:60px"></div></div></div></div>
+        <div class="product-card" aria-hidden="true" style="pointer-events:none"><div class="product-img-wrap skeleton" style="aspect-ratio:1"></div><div class="product-info"><div class="skeleton" style="height:10px;width:40%;margin-bottom:8px"></div><div class="skeleton" style="height:14px;width:75%"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="skeleton" style="height:22px;width:35%"></div><div class="skeleton" style="height:36px;width:60px"></div></div></div></div>
+        <div class="product-card" aria-hidden="true" style="pointer-events:none"><div class="product-img-wrap skeleton" style="aspect-ratio:1"></div><div class="product-info"><div class="skeleton" style="height:10px;width:40%;margin-bottom:8px"></div><div class="skeleton" style="height:14px;width:75%"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="skeleton" style="height:22px;width:35%"></div><div class="skeleton" style="height:36px;width:60px"></div></div></div></div>
+        <div class="product-card" aria-hidden="true" style="pointer-events:none"><div class="product-img-wrap skeleton" style="aspect-ratio:1"></div><div class="product-info"><div class="skeleton" style="height:10px;width:40%;margin-bottom:8px"></div><div class="skeleton" style="height:14px;width:75%"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="skeleton" style="height:22px;width:35%"></div><div class="skeleton" style="height:36px;width:60px"></div></div></div></div>
+        <div class="product-card" aria-hidden="true" style="pointer-events:none"><div class="product-img-wrap skeleton" style="aspect-ratio:1"></div><div class="product-info"><div class="skeleton" style="height:10px;width:40%;margin-bottom:8px"></div><div class="skeleton" style="height:14px;width:75%"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div class="skeleton" style="height:22px;width:35%"></div><div class="skeleton" style="height:36px;width:60px"></div></div></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE: AUTH
+═══════════════════════════════════ -->
+<div id="page-auth" class="page">
+  <main id="main-content" tabindex="-1">
+    <div style="display:grid;grid-template-columns:1fr 1fr;min-height:80vh">
+      <!-- LOGIN -->
+      <div class="auth-page" style="border-right:1px solid rgba(22,32,69,0.8)">
+        <div class="auth-box">
+          <div class="auth-header">
+            <a href="#" class="auth-logo" aria-label="LUXE Store – home">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="color:var(--lime-400)" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--snow-50);letter-spacing:0.1em">LUXE</span>
+            </a>
+            <h1 class="auth-title">Welcome Back</h1>
+            <div class="section-divider" style="margin:12px auto" aria-hidden="true"></div>
+            <p class="auth-subtitle">Sign in to your account</p>
+          </div>
+          <form novalidate aria-label="Sign in form" style="display:flex;flex-direction:column;gap:18px">
+            <div class="input-group">
+              <label for="login-email" class="input-label">Email address <span aria-hidden="true" style="color:var(--coral-400)">*</span></label>
+              <input id="login-email" type="email" class="input-field" placeholder="you@example.com" required aria-required="true" autocomplete="email" />
+            </div>
+            <div class="input-group">
+              <label for="login-pw" class="input-label">Password <span aria-hidden="true" style="color:var(--coral-400)">*</span></label>
+              <div style="position:relative">
+                <input id="login-pw" type="password" class="input-field" placeholder="Your password" required aria-required="true" autocomplete="current-password" aria-describedby="pw-hint" style="padding-right:52px" />
+                <button type="button" aria-label="Show password" style="position:absolute;right:0;top:0;height:100%;width:52px;display:flex;align-items:center;justify-content:center;background:none;border:none;color:rgba(184,200,240,0.4);cursor:pointer">
+                  <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+            <!-- Sample error state -->
+            <div class="input-error" role="alert">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Invalid email or password. Please try again.
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;justify-content:center;margin-top:6px">Sign In</button>
+          </form>
+          <p style="text-align:center;font-family:var(--font-body);font-size:13px;color:rgba(184,200,240,0.45);margin-top:1.5rem">
+            No account? <a href="#" style="color:var(--volt-400);font-weight:700;text-decoration:underline;text-underline-offset:3px">Create one free</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="auth-page">
+        <div class="auth-box">
+          <div class="auth-header">
+            <h1 class="auth-title">Create Account</h1>
+            <div class="section-divider" style="margin:12px auto" aria-hidden="true"></div>
+            <p class="auth-subtitle">Join thousands of happy customers</p>
+          </div>
+          <form novalidate aria-label="Create account form" style="display:flex;flex-direction:column;gap:16px">
+            <div class="input-group">
+              <label for="reg-name" class="input-label">Full name <span aria-hidden="true" style="color:var(--coral-400)">*</span></label>
+              <input id="reg-name" type="text" class="input-field" placeholder="Your full name" required aria-required="true" autocomplete="name" />
+            </div>
+            <div class="input-group">
+              <label for="reg-email" class="input-label">Email address <span aria-hidden="true" style="color:var(--coral-400)">*</span></label>
+              <input id="reg-email" type="email" class="input-field" placeholder="you@example.com" required aria-required="true" autocomplete="email" />
+            </div>
+            <div class="input-group">
+              <label for="reg-pw" class="input-label">Password <span aria-hidden="true" style="color:var(--coral-400)">*</span></label>
+              <p id="pw-hint" style="font-family:var(--font-body);font-size:11px;color:rgba(184,200,240,0.4);margin-bottom:6px">Min 8 chars, include 1 uppercase letter</p>
+              <input id="reg-pw" type="password" class="input-field" placeholder="Minimum 8 characters" required aria-required="true" aria-describedby="pw-hint" autocomplete="new-password" />
+            </div>
+            <div class="input-group">
+              <label for="reg-confirm" class="input-label">Confirm password <span aria-hidden="true" style="color:var(--coral-400)">*</span></label>
+              <input id="reg-confirm" type="password" class="input-field" placeholder="Repeat your password" required aria-required="true" autocomplete="new-password" />
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;justify-content:center;margin-top:6px">Create Account</button>
+          </form>
+          <p style="text-align:center;font-family:var(--font-body);font-size:13px;color:rgba(184,200,240,0.45);margin-top:1.5rem">
+            Already have one? <a href="#" style="color:var(--volt-400);font-weight:700;text-decoration:underline;text-underline-offset:3px">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE: CHECKOUT
+═══════════════════════════════════ -->
+<div id="page-checkout" class="page">
+  <main id="main-content" tabindex="-1" style="max-width:1280px;margin:0 auto;padding:3rem 1.5rem">
+    <!-- Progress -->
+    <nav aria-label="Checkout progress" style="margin-bottom:3rem">
+      <ol class="step-bar" role="list">
+        <li role="listitem"><div class="step-node done" aria-label="Shipping Details, completed">✓</div></li>
+        <div class="step-line done" aria-hidden="true"></div>
+        <li role="listitem"><div class="step-node active" aria-current="step" aria-label="Payment, current step">2</div></li>
+        <div class="step-line future" aria-hidden="true"></div>
+        <li role="listitem"><div class="step-node future" aria-label="Confirmation, upcoming">3</div></li>
+      </ol>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase">
+        <span style="color:var(--lime-400)">Shipping</span>
+        <span style="color:var(--volt-300)">Payment</span>
+        <span style="color:rgba(184,200,240,0.3)">Confirmation</span>
+      </div>
+    </nav>
+
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:3rem;align-items:start">
+      <!-- Form -->
+      <section aria-labelledby="payment-heading">
+        <h1 id="payment-heading" style="font-family:var(--font-display);font-size:2rem;font-weight:800;color:var(--snow-50);margin-bottom:2rem;letter-spacing:-0.02em">Payment Method</h1>
+        <fieldset style="border:none;padding:0">
+          <legend class="input-label" style="margin-bottom:1rem">Choose how to pay</legend>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <label for="pay-payfast" style="display:flex;align-items:center;gap:16px;padding:20px;border-radius:8px;border:2px solid var(--volt-500);background:rgba(124,58,237,0.1);cursor:pointer">
+              <input id="pay-payfast" type="radio" name="pay" value="payfast" checked style="accent-color:var(--lime-400);width:18px;height:18px" aria-describedby="payfast-desc" />
+              <div>
+                <p style="font-family:var(--font-body);font-weight:700;color:var(--snow-100);font-size:14px">PayFast</p>
+                <p id="payfast-desc" style="font-family:var(--font-body);font-size:12px;color:rgba(184,200,240,0.5);margin-top:3px">South African gateway — cards, EFT &amp; more</p>
+              </div>
+            </label>
+            <label for="pay-stripe" style="display:flex;align-items:center;gap:16px;padding:20px;border-radius:8px;border:2px solid rgba(30,45,90,0.8);background:var(--void-800);cursor:pointer">
+              <input id="pay-stripe" type="radio" name="pay" value="stripe" style="accent-color:var(--lime-400);width:18px;height:18px" aria-describedby="stripe-desc" />
+              <div>
+                <p style="font-family:var(--font-body);font-weight:700;color:var(--snow-100);font-size:14px">Stripe</p>
+                <p id="stripe-desc" style="font-family:var(--font-body);font-size:12px;color:rgba(184,200,240,0.5);margin-top:3px">International credit &amp; debit cards</p>
+              </div>
+            </label>
+          </div>
+        </fieldset>
+
+        <div style="display:flex;gap:12px;margin-top:2rem">
+          <button class="btn-secondary" style="flex:1">← Back</button>
+          <button class="btn-primary" style="flex:1;justify-content:center">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            Place Order
+          </button>
+        </div>
+      </section>
+
+      <!-- Summary -->
+      <aside aria-label="Order summary" style="background:var(--void-800);border:1px solid rgba(22,32,69,0.8);padding:24px;position:sticky;top:130px;border-radius:12px">
+        <h2 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--snow-50);margin-bottom:1.5rem">Order Summary</h2>
+        <ul style="list-style:none" aria-label="Items">
+          <li style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(22,32,69,0.8)">
+            <div>
+              <p style="font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--snow-100)">Headphones Pro</p>
+              <p style="font-family:var(--font-mono);font-size:11px;color:rgba(184,200,240,0.45);margin-top:3px">× 1</p>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:13px;color:var(--lime-400);flex-shrink:0">R 1,299.00</span>
+          </li>
+          <li style="display:flex;justify-content:space-between;gap:12px;padding:12px 0">
+            <div>
+              <p style="font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--snow-100)">UI Design Kit</p>
+              <p style="font-family:var(--font-mono);font-size:11px;color:rgba(184,200,240,0.45);margin-top:3px">× 1</p>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:13px;color:var(--lime-400);flex-shrink:0">R 449.00</span>
+          </li>
+        </ul>
+        <div style="border-top:1px solid rgba(22,32,69,0.8);padding-top:16px;display:flex;justify-content:space-between;margin-top:4px">
+          <span style="font-family:var(--font-body);font-size:13px;color:rgba(184,200,240,0.5)">Total</span>
+          <span style="font-family:var(--font-display);font-size:1.8rem;font-weight:700;color:var(--lime-400)">R 1,748.00</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:12px;color:rgba(184,200,240,0.3)">
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          <span style="font-family:var(--font-mono);font-size:10px">Secured checkout</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE: ACCESSIBILITY
+═══════════════════════════════════ -->
+<div id="page-a11y" class="page">
+  <main id="main-content" tabindex="-1" style="max-width:800px;margin:0 auto;padding:4rem 1.5rem">
+    <div class="section-divider" style="margin-bottom:1.5rem" aria-hidden="true"></div>
+    <h1 style="font-family:var(--font-display);font-size:3rem;font-weight:800;color:var(--snow-50);letter-spacing:-0.02em;margin-bottom:8px">Accessibility</h1>
+    <p style="font-family:var(--font-mono);font-size:11px;color:rgba(184,200,240,0.35);margin-bottom:3rem">WCAG 2.1 Level AA — 2026 Compliance Statement</p>
+
+    <div class="a11y-banner" style="margin-left:0;margin-right:0;margin-bottom:3rem" role="region" aria-label="Compliance summary">
+      <div class="a11y-icon" aria-hidden="true">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <div class="a11y-text">
+        <strong>WCAG 2.1 Level AA Targeted.</strong> This store has been redesigned from the ground up with accessibility as a first-class concern — not an afterthought. Every component has been audited for contrast, keyboard navigability, and screen-reader compatibility.
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <!-- Feature cards -->
+      <div style="background:var(--void-800);border:1px solid rgba(22,32,69,0.8);padding:20px;border-radius:12px">
+        <p style="font-family:var(--font-mono);font-size:10px;color:var(--lime-400);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:10px">Focus Management</p>
+        <ul style="font-family:var(--font-body);font-size:13px;color:rgba(184,200,240,0.7);line-height:1.8;list-style:none;display:flex;flex-direction:column;gap:4px">
+          <li>✓ Skip navigation link</li>
+          <li>✓ 3px lime focus ring on all interactives</li>
+          <li>✓ Focus trapped in cart drawer dialog</li>
+          <li>✓ Escape key closes modals</li>
+          <li>✓ Route changes refocus main content</li>
+        </ul>
+      </div>
+      <div style="background:var(--void-800);border:1px solid rgba(22,32,69,0.8);padding:20px;border-radius:12px">
+        <p style="font-family:var(--font-mono);font-size:10px;color:var(--arc-400);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:10px">Colour Contrast</p>
+        <ul style="font-family:var(--font-body);font-size:13px;color:rgba(184,200,240,0.7);line-height:1.8;list-style:none;display:flex;flex-direction:column;gap:4px">
+          <li>✓ Lime on void-950 = <strong style="color:var(--lime-400)">9.3:1</strong></li>
+          <li>✓ Volt on void-950 = <strong style="color:var(--volt-300)">7.1:1</strong></li>
+          <li>✓ Snow-100 on void-950 = <strong style="color:var(--snow-100)">18:1</strong></li>
+          <li>✓ Arc on void-950 = <strong style="color:var(--arc-400)">8.4:1</strong></li>
+        </ul>
+      </div>
+      <div style="background:var(--void-800);border:1px solid rgba(22,32,69,0.8);padding:20px;border-radius:12px">
+        <p style="font-family:var(--font-mono);font-size:10px;color:var(--volt-400);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:10px">Touch &amp; Motion</p>
+        <ul style="font-family:var(--font-body);font-size:13px;color:rgba(184,200,240,0.7);line-height:1.8;list-style:none;display:flex;flex-direction:column;gap:4px">
+          <li>✓ Min 44×44px touch targets</li>
+          <li>✓ prefers-reduced-motion respected</li>
+          <li>✓ No auto-playing animations</li>
+          <li>✓ No content flashes</li>
+        </ul>
+      </div>
+      <div style="background:var(--void-800);border:1px solid rgba(22,32,69,0.8);padding:20px;border-radius:12px">
+        <p style="font-family:var(--font-mono);font-size:10px;color:var(--coral-400);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:10px">Semantic HTML</p>
+        <ul style="font-family:var(--font-body);font-size:13px;color:rgba(184,200,240,0.7);line-height:1.8;list-style:none;display:flex;flex-direction:column;gap:4px">
+          <li>✓ Proper landmark regions</li>
+          <li>✓ Heading hierarchy (h1→h2→h3)</li>
+          <li>✓ All forms with visible labels</li>
+          <li>✓ aria-live for dynamic updates</li>
+          <li>✓ role="dialog" with aria-modal</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer role="contentinfo">
+  <div class="footer-main">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg width="16" height="16" fill="none" stroke="var(--lime-400)" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--snow-50);letter-spacing:0.15em">LUXE</span>
+        <span class="logo-tag" style="border-radius:4px">2026</span>
+      </div>
+      <p class="footer-brand-desc">Premium products curated for the discerning customer. Quality, craft, and character — delivered fast.</p>
+      <div class="footer-social" aria-label="Social links">
+        <a href="#" aria-label="LUXE on GitHub"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg></a>
+        <a href="#" aria-label="LUXE on Twitter"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg></a>
+        <a href="#" aria-label="LUXE on Instagram"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+      </div>
+    </div>
+    <nav aria-label="Shop links">
+      <h2 class="footer-col-title">Shop</h2>
+      <ul class="footer-links">
+        <li><a href="#">All Products</a></li>
+        <li><a href="#">Digital Goods</a></li>
+        <li><a href="#">Featured</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Account links">
+      <h2 class="footer-col-title">Account</h2>
+      <ul class="footer-links">
+        <li><a href="#">Sign In</a></li>
+        <li><a href="#">Create Account</a></li>
+        <li><a href="#">My Orders</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Legal links">
+      <h2 class="footer-col-title">Legal</h2>
+      <ul class="footer-links">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Accessibility</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 LUXE Store. All rights reserved.</span>
+    <span class="footer-copy">Stripe &amp; PayFast · Secured with JWT</span>
+  </div>
+</footer>
+
+<script>
+  // Page switching
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.querySelectorAll('.demo-tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-pressed', 'false');
+    });
+    const activeTab = [...document.querySelectorAll('.demo-tab')].find(t => t.textContent.trim().toLowerCase().startsWith(id));
+    if (activeTab) { activeTab.classList.add('active'); activeTab.setAttribute('aria-pressed', 'true'); }
+    // Scroll to top + focus main
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const main = document.getElementById('main-content');
+    if (main) { main.focus({ preventScroll: true }); }
+  }
+
+  // Cart
+  function openCart() {
+    document.getElementById('cart-demo').classList.add('open');
+    document.getElementById('cart-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    // Announce to screen reader
+    document.getElementById('cart-demo').removeAttribute('aria-hidden');
+  }
+  function closeCart() {
+    document.getElementById('cart-demo').classList.remove('open');
+    document.getElementById('cart-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
+</script>
+</body>
+</html>

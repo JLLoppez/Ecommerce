@@ -7,9 +7,54 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+  cart      Cart?
+
+  @@index([email])
+}
+
 enum Role {
   USER
   ADMIN
+}
+
+model Category {
+  id       String    @id @default(uuid())
+  name     String
+  slug     String    @unique
+  products Product[]
+}
+
+model Product {
+  id          String      @id @default(uuid())
+  name        String
+  slug        String      @unique
+  description String
+  price       Float
+  type        ProductType
+  stock       Int         @default(0)
+  imageUrl    String?
+  fileUrl     String?     // For digital products
+  featured    Boolean     @default(false)
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([featured])
+  @@index([type])
 }
 
 enum ProductType {
@@ -17,74 +62,17 @@ enum ProductType {
   DIGITAL
 }
 
-enum OrderStatus {
-  PENDING
-  PAID
-  PROCESSING
-  SHIPPED
-  DELIVERED
-  CANCELLED
-  REFUNDED
-}
-
-model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
-  passwordHash String
-  role         Role     @default(USER)
-  refreshToken String?
-  cart         Cart?
-  orders       Order[]
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
-  @@map("users")
-}
-
-model Category {
-  id       String    @id @default(cuid())
-  name     String    @unique
-  slug     String    @unique
-  products Product[]
-
-  @@map("categories")
-}
-
-model Product {
-  id          String      @id @default(cuid())
-  name        String
-  slug        String      @unique
-  description String
-  price       Float
-  stock       Int         @default(0)
-  type        ProductType @default(PHYSICAL)
-  imageUrl    String?
-  downloadUrl String?
-  featured    Boolean     @default(false)
-  categoryId  String
-  category    Category    @relation(fields: [categoryId], references: [id])
-  cartItems   CartItem[]
-  orderItems  OrderItem[]
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-
-  @@map("products")
-}
-
 model Cart {
-  id        String     @id @default(cuid())
+  id        String     @id @default(uuid())
   userId    String     @unique
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   items     CartItem[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
-
-  @@map("carts")
 }
 
 model CartItem {
-  id        String  @id @default(cuid())
+  id        String  @id @default(uuid())
   cartId    String
   cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
   productId String
@@ -92,33 +80,40 @@ model CartItem {
   quantity  Int     @default(1)
 
   @@unique([cartId, productId])
-  @@map("cart_items")
 }
 
 model Order {
-  id              String      @id @default(cuid())
+  id              String      @id @default(uuid())
   userId          String
   user            User        @relation(fields: [userId], references: [id])
-  items           OrderItem[]
-  total           Float
   status          OrderStatus @default(PENDING)
+  total           Float
   paymentMethod   String
-  paymentId       String?
-  shippingAddress Json?
+  shippingDetails Json
+  items           OrderItem[]
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
-  @@map("orders")
+  @@index([userId])
+  @@index([status])
 }
 
 model OrderItem {
-  id        String  @id @default(cuid())
+  id        String  @id @default(uuid())
   orderId   String
   order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   productId String
   product   Product @relation(fields: [productId], references: [id])
   quantity  Int
-  price     Float
+  price     Float   // Snapshot at time of purchase
 
-  @@map("order_items")
+  @@index([orderId])
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
 }
